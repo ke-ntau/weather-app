@@ -1,4 +1,5 @@
 import requests
+from fastapi import FastAPI, HTTPException
 
 # ---------- CONSTANTS ----------
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
@@ -27,6 +28,9 @@ WEATHER_CODES = {
     96: "Thunderstorm with hail",
     99: "Thunderstorm with hail",
 }
+
+# ---------- APP ----------
+app = FastAPI(title="Weather API")
 
 
 # ---------- BACKEND FUNCTIONS ----------
@@ -83,7 +87,25 @@ def get_weather(city):
     }
 
 
-# ---------- TEST (runs only when you run this file directly) ----------
-if __name__ == "__main__":
-    result = get_weather("Johannesburg")
-    print("RESULT:", result)
+# ---------- ENDPOINTS ----------
+@app.get("/")
+def home():
+    return {"message": "Weather API is running"}
+
+
+@app.get("/weather")
+def weather(city: str):
+    try:
+        result = get_weather(city)
+    except requests.exceptions.RequestException as error:
+        print("DEBUG network error:", error)
+        raise HTTPException(
+            status_code=503,
+            detail="Could not reach the weather service. Check your internet connection.",
+        )
+
+    if result is None:
+        raise HTTPException(
+            status_code=404, detail=f"City '{city}' not found.")
+
+    return result
