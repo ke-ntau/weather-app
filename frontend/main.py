@@ -1,4 +1,8 @@
 import flet as ft
+import requests
+
+# ---------- CONSTANTS ----------
+BACKEND_URL = "http://127.0.0.1:8000/weather"
 
 
 def main(page: ft.Page):
@@ -14,15 +18,16 @@ def main(page: ft.Page):
         value="Johannesburg",
         expand=True,
     )
-
     search_button = ft.Button(content="Search")
+    refresh_button = ft.IconButton(icon=ft.Icons.REFRESH, tooltip="Refresh")
 
-    # The weather card (placeholder data for now)
+    status_text = ft.Text("", color=ft.Colors.RED)
+
     weather_icon = ft.Icon(ft.Icons.WB_SUNNY, size=80, color=ft.Colors.ORANGE)
-    city_text = ft.Text("Johannesburg", size=28, weight=ft.FontWeight.BOLD)
-    temperature_text = ft.Text("27°C", size=50, weight=ft.FontWeight.BOLD)
-    conditions_text = ft.Text("Clear sky", size=20)
-    wind_text = ft.Text("Wind: 9 km/h", size=16)
+    city_text = ft.Text("--", size=28, weight=ft.FontWeight.BOLD)
+    temperature_text = ft.Text("--", size=50, weight=ft.FontWeight.BOLD)
+    conditions_text = ft.Text("--", size=20)
+    wind_text = ft.Text("--", size=16)
 
     weather_card = ft.Container(
         content=ft.Column(
@@ -34,12 +39,51 @@ def main(page: ft.Page):
         bgcolor=ft.Colors.BLUE_50,
     )
 
+    # ---------- FUNCTIONS ----------
+    def load_weather(e=None):
+        """Ask the backend for the weather and update the card."""
+        city = city_input.value.strip()
+        if not city:
+            return
+
+        status_text.value = "Loading..."
+        status_text.color = ft.Colors.GREY
+        page.update()
+
+        print("DEBUG requesting weather for:", city)
+        response = requests.get(BACKEND_URL, params={"city": city}, timeout=15)
+        print("DEBUG backend status:", response.status_code)
+
+        data = response.json()
+        print("DEBUG backend data:", data)
+
+        if response.status_code == 200:
+            city_text.value = f"{data['city']}, {data['country']}"
+            temperature_text.value = f"{data['temperature']}°C"
+            conditions_text.value = data["conditions"]
+            wind_text.value = f"Wind: {data['wind_speed']} km/h"
+            status_text.value = ""
+        else:
+            status_text.value = data.get("detail", "Something went wrong.")
+            status_text.color = ft.Colors.RED
+
+        page.update()
+
+    # ---------- CONNECT BUTTONS ----------
+    search_button.on_click = load_weather
+    refresh_button.on_click = load_weather
+    city_input.on_submit = load_weather  # pressing Enter also searches
+
     # ---------- LAYOUT ----------
     page.add(
         ft.Text("Weather App", size=32, weight=ft.FontWeight.BOLD),
-        ft.Row([city_input, search_button]),
+        ft.Row([city_input, search_button, refresh_button]),
+        status_text,
         weather_card,
     )
+
+    # Load weather as soon as the app opens
+    load_weather()
 
 
 ft.run(main)
