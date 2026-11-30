@@ -5,6 +5,13 @@ import requests
 BACKEND_URL = "http://127.0.0.1:8000/weather"
 
 
+def is_valid_city(city):
+    """A city name has letters, and only letters, spaces, dots, apostrophes or hyphens."""
+    if not city.strip():
+        return False
+    return all(ch.isalpha() or ch in " .'-" for ch in city)
+
+
 def main(page: ft.Page):
     # ---------- PAGE SETTINGS ----------
     page.title = "Weather App"
@@ -43,7 +50,10 @@ def main(page: ft.Page):
     def load_weather(e=None):
         """Ask the backend for the weather and update the card."""
         city = city_input.value.strip()
-        if not city:
+        if not is_valid_city(city):
+            status_text.value = "Please enter a valid city name (letters only, no numbers)."
+            status_text.color = ft.Colors.RED
+            page.update()
             return
 
         status_text.value = "Loading..."

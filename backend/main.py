@@ -39,6 +39,13 @@ def describe_weather(code):
     return WEATHER_CODES.get(code, "Unknown conditions")
 
 
+def is_valid_city(city):
+    """A city name has letters, and only letters, spaces, dots, apostrophes or hyphens."""
+    if not city.strip():
+        return False
+    return all(ch.isalpha() or ch in " .'-" for ch in city)
+
+
 def get_coordinates(city):
     """Turn a city name into latitude, longitude, and the proper name."""
     params = {"name": city, "count": 1}
@@ -95,6 +102,12 @@ def home():
 
 @app.get("/weather")
 def weather(city: str):
+    if not is_valid_city(city):
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid city name (letters only, no numbers).",
+        )
+
     try:
         result = get_weather(city)
     except requests.exceptions.RequestException as error:
