@@ -52,7 +52,7 @@ def main(page: ft.Page):
         label="City",
         value="Johannesburg",
         prefix_icon=ft.Icons.LOCATION_ON,
-        border_radius=12,
+        border=ft.OutlineInputBorder(border_radius=12),
         expand=True,
     )
     search_button = ft.Button(content="Search", icon=ft.Icons.SEARCH)
