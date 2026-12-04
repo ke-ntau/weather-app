@@ -90,6 +90,7 @@ def get_weather(city):
         "country": place["country"],
         "temperature": current["temperature_2m"],
         "conditions": describe_weather(current["weather_code"]),
+        "weather_code": current["weather_code"],
         "wind_speed": current["wind_speed_10m"],
     }
 
