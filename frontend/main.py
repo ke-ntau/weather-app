@@ -3,7 +3,7 @@ import requests
 from datetime import datetime
 
 # ---------- CONSTANTS ----------
-BACKEND_URL = "http://127.0.0.1:8000/weather"
+BACKEND_URL = "https://weather-app-api-dn12.onrender.com/weather"
 
 # ---------- COLOUR THEME (change colours here, in one place) ----------
 PRIMARY = ft.Colors.BLUE_700
@@ -112,12 +112,16 @@ def main(page: ft.Page):
             page.update()
             return
 
-        show_status("Loading...", MUTED, loading=True)
+        show_status(
+            "Loading... (the first request may take up to a minute)",
+            MUTED,
+            loading=True,
+        )
 
         print("DEBUG requesting weather for:", city)
         try:
             response = requests.get(BACKEND_URL, params={
-                                    "city": city}, timeout=15)
+                                    "city": city}, timeout=60)
             print("DEBUG backend status:", response.status_code)
             data = response.json()
             print("DEBUG backend data:", data)
@@ -152,7 +156,8 @@ def main(page: ft.Page):
         except requests.exceptions.RequestException as error:
             print("DEBUG request error:", error)
             show_status(
-                "Something went wrong with the request. Please try again.", ERROR)
+                "Something went wrong with the request. Please try again.", ERROR
+            )
             weather_card.opacity = 0.4
             page.update()
             return
