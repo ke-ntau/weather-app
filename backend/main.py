@@ -50,6 +50,7 @@ def get_coordinates(city):
     """Turn a city name into latitude, longitude, and the proper name."""
     params = {"name": city, "count": 1}
     response = requests.get(GEOCODING_URL, params=params, timeout=10)
+    response.raise_for_status()
     print("DEBUG geocoding status:", response.status_code)
 
     data = response.json()
@@ -79,6 +80,7 @@ def get_weather(city):
         "current": "temperature_2m,weather_code,wind_speed_10m",
     }
     response = requests.get(FORECAST_URL, params=params, timeout=10)
+    response.raise_for_status()
     print("DEBUG forecast status:", response.status_code)
 
     data = response.json()
@@ -115,7 +117,13 @@ def weather(city: str):
         print("DEBUG network error:", error)
         raise HTTPException(
             status_code=503,
-            detail="Could not reach the weather service. Check your internet connection.",
+            detail="Could not reach the weather service. Please try again in a moment.",
+        )
+    except (ValueError, KeyError) as error:
+        print("DEBUG unexpected data:", repr(error))
+        raise HTTPException(
+            status_code=502,
+            detail="The weather service sent an unexpected reply. Please try again.",
         )
 
     if result is None:
